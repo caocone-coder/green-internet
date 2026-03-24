@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>绿色上网</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+* { -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif; }
+
+/* Page transition */
+.page { display: none; }
+.page.active { display: block; }
+
+/* History page */
+.section-collapsed .history-items { display: none; }
+.section-collapsed .arrow-icon { transform: rotate(0deg); }
+.arrow-icon { transform: rotate(180deg); transition: transform 0.3s; }
+.filter-dropdown { display: none; position: absolute; top: 44px; left: 50%; transform: translateX(-50%); background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 100; min-width: 160px; white-space: nowrap; }
+.filter-dropdown.show { display: block; }
+.filter-option { padding: 12px 20px; cursor: pointer; font-size: 14px; color: #1F2229; transition: background 0.2s; }
+.filter-option:hover { background: #F3F4F6; }
+.filter-option.active { color: #38AFFF; font-weight: 500; }
+.filter-option:first-child { border-radius: 8px 8px 0 0; }
+.filter-option:last-child { border-radius: 0 0 8px 8px; }
+
+/* Preview page */
+.toast { transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); backdrop-filter: blur(8px); }
+.toast.show { opacity: 1 !important; transform: translateX(-50%) translateY(0) !important; }
+</style>
+</head>
+<body class="bg-[#F3F4F6]">
+
+<!-- ========== PAGE 1: 上网历史 ========== -->
+<div id="page-history" class="page active">
+<div class="max-w-[390px] mx-auto min-h-screen bg-[#F3F4F6]">
+
+<!-- Status Bar -->
+<div class="h-11 bg-white flex items-center justify-between px-5 text-xs font-semibold text-black">
+<span class="text-[15px] font-bold">9:41</span>
+<div class="flex gap-1 items-center text-[11px]">
+<span>●●●</span><span>WiFi</span><span>🔋</span>
+</div>
+</div>
+
+<!-- Nav Bar -->
+<div class="h-11 bg-white border-b border-[#E4EAF2] flex items-center justify-center px-4 relative">
+<div class="absolute left-4 w-8 h-8 flex items-center justify-center cursor-pointer" onclick="history.back()">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M19 12H5M12 19l-7-7 7-7"/>
+</svg>
+</div>
+<div class="text-base font-medium text-[#333333]">上网历史</div>
+</div>
+
+<!-- Tab Bar -->
+<div class="h-11 bg-white flex items-center justify-center gap-12 relative">
+<div class="flex items-center gap-0.5 cursor-pointer relative" onclick="toggleFilter(event)">
+<span class="text-sm font-medium text-[#38AFFF]" id="filterLabel">绿色上网</span>
+<svg class="w-3.5 h-3.5" viewBox="0 0 14 14" fill="none">
+<path d="M5.89156 0.75725C6.13621 0.463576 5.94006 0 5.57095 0H0.429055C0.0599372 0 -0.13621 0.463576 0.108438 0.75725L2.67981 3.84654C2.84978 4.05115 3.15022 4.05115 3.32019 3.84654L5.89156 0.75725Z" fill="#222222" transform="translate(4 5)"/>
+</svg>
+<div class="filter-dropdown" id="filterDropdown">
+<div class="filter-option active" data-filter="all" onclick="selectFilter(event,'all','全部历史')">全部历史</div>
+<div class="filter-option" data-filter="allowed" onclick="selectFilter(event,'allowed','已允许')">已允许</div>
+<div class="filter-option" data-filter="blocked" onclick="selectFilter(event,'blocked','已禁止')">已禁止</div>
+<div class="filter-option" data-filter="green" onclick="selectFilter(event,'green','绿色学习网站')">绿色学习网站</div>
+</div>
+</div>
+<span class="text-sm font-normal text-[#656A73]">高危拦截</span>
+<div class="absolute bottom-0 left-[117px] w-5 h-1 bg-[#38AFFF] rounded-full"></div>
+</div>
+
+<!-- Main Content -->
+<div class="px-[35px] pt-4 pb-8">
+
+<!-- Today Section -->
+<div class="mb-6 history-section">
+<div class="flex items-center gap-0.5 mb-4 cursor-pointer" onclick="toggleSection(this)">
+<span class="text-sm font-medium text-[#1F2229]">今天</span>
+<svg class="w-4 h-4 arrow-icon" viewBox="0 0 16 16" fill="none">
+<path d="M4 6L8 10L12 6" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="history-items space-y-3">
+<div class="bg-white rounded-lg p-4 history-item cursor-pointer hover:bg-gray-50 transition-colors" data-type="allowed" onclick="goToPreview(this.querySelector('.truncate').textContent, this.dataset.type)">
+<div class="text-xs text-[#1F2229] mb-2">19:59</div>
+<div class="flex items-center gap-0.5 mb-3">
+<span class="text-sm font-medium text-[#1F2229]">吉林省教育资源公众服务平台公众服务平...</span>
+<svg class="w-3 h-3" viewBox="0 0 12 12" fill="none">
+<path d="M4.5 2L8.5 6L4.5 10" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="flex items-center gap-1 text-xs">
+<div class="flex items-center gap-1 px-1 py-0.5 bg-[rgba(12,204,140,0.1)] rounded-sm">
+<svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none">
+<circle cx="5" cy="5" r="4.17" stroke="#0CCC8C" stroke-width="1"/>
+<path d="M3 5L4.5 6.5L7 3.5" stroke="#0CCC8C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span class="text-[#0CCC8C] font-normal">已允许</span>
+</div>
+<span class="text-[#1F2229] truncate">https://www.jleduyun.cn/space/index</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- 2023年11月26日 Section -->
+<div class="mb-6 history-section">
+<div class="flex items-center gap-0.5 mb-4 cursor-pointer" onclick="toggleSection(this)">
+<span class="text-sm font-medium text-[#1F2229]">2023年11月26日</span>
+<svg class="w-4 h-4 arrow-icon" viewBox="0 0 16 16" fill="none">
+<path d="M4 6L8 10L12 6" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="history-items space-y-3">
+
+<div class="bg-white rounded-lg p-4 history-item cursor-pointer hover:bg-gray-50 transition-colors" data-type="blocked" onclick="goToPreview(this.querySelector('.truncate').textContent, this.dataset.type)">
+<div class="text-xs text-[#1F2229] mb-2">19:58</div>
+<div class="flex items-center gap-0.5 mb-3">
+<span class="text-sm font-medium text-[#1F2229]">哔哩哔哩干杯-bilibili</span>
+<svg class="w-3 h-3" viewBox="0 0 12 12" fill="none">
+<path d="M4.5 2L8.5 6L4.5 10" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="flex items-center gap-1 text-xs">
+<div class="flex items-center gap-1 px-1 py-0.5 bg-[rgba(255,98,98,0.1)] rounded-sm">
+<svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none">
+<circle cx="5" cy="5" r="4.17" stroke="#FF6262" stroke-width="1"/>
+<path d="M3.35 3.35L6.65 6.65" stroke="#FF6262" stroke-width="1" stroke-linecap="round"/>
+<path d="M6.65 3.35L3.35 6.65" stroke="#FF6262" stroke-width="1" stroke-linecap="round"/>
+</svg>
+<span class="text-[#FF6262] font-normal">已禁止</span>
+</div>
+<span class="text-[#1F2229] truncate">https://www.bilibili.com</span>
+</div>
+</div>
+
+<div class="bg-white rounded-lg p-4 history-item cursor-pointer hover:bg-gray-50 transition-colors" data-type="green" onclick="goToPreview(this.querySelector('.truncate').textContent, this.dataset.type)">
+<div class="text-xs text-[#1F2229] mb-2">19:59</div>
+<div class="flex items-center gap-0.5 mb-3">
+<span class="text-sm font-medium text-[#1F2229]">国家中小学智慧教育平台</span>
+<svg class="w-3 h-3" viewBox="0 0 12 12" fill="none">
+<path d="M4.5 2L8.5 6L4.5 10" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="flex items-center gap-1 text-xs">
+<div class="flex items-center gap-1 px-1 py-0.5 bg-[rgba(12,204,140,0.1)] rounded-sm">
+<svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none">
+<circle cx="5" cy="5" r="4.17" stroke="#0CCC8C" stroke-width="1"/>
+<path d="M3 5L4.5 6.5L7 3.5" stroke="#0CCC8C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span class="text-[#0CCC8C] font-normal">绿色学习网站</span>
+</div>
+<span class="text-[#1F2229] truncate">https://basic.smartedu.cn/</span>
+</div>
+</div>
+
+<div class="bg-white rounded-lg p-4 history-item cursor-pointer hover:bg-gray-50 transition-colors" data-type="allowed" onclick="goToPreview(this.querySelector('.truncate').textContent, this.dataset.type)">
+<div class="text-xs text-[#1F2229] mb-2">19:58</div>
+<div class="flex items-center gap-0.5 mb-3">
+<span class="text-sm font-medium text-[#1F2229]">问卷星</span>
+<svg class="w-3 h-3" viewBox="0 0 12 12" fill="none">
+<path d="M4.5 2L8.5 6L4.5 10" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="flex items-center gap-1 text-xs">
+<div class="flex items-center gap-1 px-1 py-0.5 bg-[rgba(12,204,140,0.1)] rounded-sm">
+<svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none">
+<circle cx="5" cy="5" r="4.17" stroke="#0CCC8C" stroke-width="1"/>
+<path d="M3 5L4.5 6.5L7 3.5" stroke="#0CCC8C" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span class="text-[#0CCC8C] font-normal">已允许</span>
+</div>
+<span class="text-[#1F2229] truncate">https://kdxfxxj.wjx.cn/newwjx/manage/</span>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- Footer -->
+<div class="text-center text-xs text-[#999DA6] mt-6">仅展示最近14天上网记录</div>
+</div>
+
+<!-- Home Indicator -->
+<div class="fixed bottom-0 left-0 right-0 h-[34px] flex items-center justify-center pointer-events-none">
+<div class="w-[134px] h-[5px] bg-black rounded-full"></div>
+</div>
+
+</div>
+</div>
+
+<!-- ========== PAGE 2: 网址预览 ========== -->
+<div id="page-preview" class="page">
+<div class="max-w-[390px] mx-auto min-h-screen bg-gray-50">
+
+<!-- Status Bar -->
+<div class="h-11 bg-white flex items-center justify-between px-5 text-xs font-semibold text-gray-900">
+<span class="text-[15px] font-bold">10:05</span>
+<div class="flex gap-1 items-center text-[11px]">
+<span>●●●</span><span>WiFi</span><span>🔋</span>
+</div>
+</div>
+
+<!-- Nav Bar -->
+<div class="h-[52px] bg-white border-b border-gray-200 flex items-center justify-center px-4 relative">
+<div class="absolute left-4 w-9 h-9 flex items-center justify-center cursor-pointer" onclick="showPage('history')">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M19 12H5M12 19l-7-7 7-7"/>
+</svg>
+</div>
+<div class="text-[17px] font-semibold text-gray-900">网址预览</div>
+</div>
+
+<!-- Status Banner -->
+<div id="statusBanner" class="px-4 py-2 flex items-center gap-2 text-white text-[13.5px] font-medium shadow-lg">
+<svg id="bannerIcon" class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+<path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-3-3 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/>
+</svg>
+<span id="bannerText">该网址已被家长允许访问</span>
+</div>
+
+<!-- Main Content -->
+<div class="flex flex-col items-center px-6 pt-10 pb-8">
+
+<!-- Illustration -->
+<div class="w-40 h-[140px] mb-7">
+<svg viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="80" cy="130" rx="52" ry="8" fill="#D5E8DF" opacity="0.6"/>
+<rect x="18" y="30" width="104" height="78" rx="10" fill="#FFFFFF" stroke="#C8DFCE" stroke-width="1.5"/>
+<rect x="18" y="30" width="104" height="22" rx="10" fill="#EAF5EF"/>
+<rect x="18" y="42" width="104" height="10" fill="#EAF5EF"/>
+<circle cx="33" cy="41" r="4" fill="#F98B7A"/>
+<circle cx="45" cy="41" r="4" fill="#FBCD73"/>
+<circle cx="57" cy="41" r="4" fill="#6DD9A0"/>
+<rect x="65" y="34" width="48" height="14" rx="7" fill="#FFFFFF" stroke="#D0E8DA" stroke-width="1.2"/>
+<circle cx="72" cy="41" r="2.5" fill="#4CC87A"/>
+<rect x="28" y="62" width="60" height="5" rx="2.5" fill="#E0EDE6"/>
+<rect x="28" y="72" width="80" height="4" rx="2" fill="#EDF3F0"/>
+<rect x="28" y="81" width="66" height="4" rx="2" fill="#EDF3F0"/>
+<circle cx="110" cy="95" r="18" fill="#4CC87A" opacity="0.12"/>
+<circle cx="110" cy="95" r="13" fill="#4CC87A"/>
+<path d="M105 95 L110 90 L115 95" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 90 L110 101" stroke="white" stroke-width="2" stroke-linecap="round"/>
+<path d="M106 101 L114 101" stroke="white" stroke-width="2" stroke-linecap="round"/>
+<circle cx="42" cy="100" r="13" fill="#FFF3E0"/>
+<text x="42" y="105" text-anchor="middle" font-size="13">🔗</text>
+</svg>
+</div>
+
+<!-- Title & Description -->
+<div class="text-[18px] font-bold text-gray-900 mb-2 text-center">无法预览该网址</div>
+<div class="text-[13.5px] text-gray-600 text-center leading-relaxed mb-8">
+为保障上网安全,该网址无法在应用内加载。<br>
+请使用系统浏览器访问，或复制链接手动打开。
+</div>
+
+<!-- URL Card -->
+<div class="w-full bg-white rounded-[14px] p-4 flex items-center gap-2 mb-5 border border-gray-200 shadow-sm">
+<div class="w-[34px] h-[34px] bg-green-50 rounded-lg flex items-center justify-center flex-shrink-0">
+<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#4CC87A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="10"/>
+<line x1="2" y1="12" x2="22" y2="12"/>
+<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+</svg>
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-[11px] text-gray-400 font-medium mb-0.5">当前网址</div>
+<div class="text-[13px] text-blue-500 truncate" id="urlDisplay">https://example.com</div>
+</div>
+<button class="flex-shrink-0 px-3 py-1 bg-green-50 text-green-600 border border-green-200 rounded-lg text-[12.5px] font-semibold transition-all active:scale-95" id="copyBtn" onclick="copyUrl()">复制</button>
+</div>
+
+<!-- Primary Button -->
+<button class="w-full h-[52px] bg-gradient-to-br from-green-500 to-green-600 text-white rounded-[14px] text-base font-semibold flex items-center justify-center gap-2 shadow-lg shadow-green-500/35 transition-all active:scale-[0.97]" onclick="openInBrowser()">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+<polyline points="15 3 21 3 21 9"/>
+<line x1="10" y1="14" x2="21" y2="3"/>
+</svg>
+用浏览器打开
+</button>
+
+</div>
+
+<!-- Toast -->
+<div class="fixed bottom-[60px] left-1/2 -translate-x-1/2 translate-y-2 bg-gray-900/90 text-white px-5 py-2 rounded-3xl text-[13.5px] font-medium whitespace-nowrap opacity-0 pointer-events-none z-50 toast" id="toast">链接已复制到剪贴板</div>
+
+</div>
+</div>
+
+<script>
+// ---- 页面切换 ----
+function showPage(name) {
+document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+document.getElementById('page-' + name).classList.add('active');
+window.scrollTo(0, 0);
+}
+
+// ---- 历史页逻辑 ----
+let currentFilter = 'all';
+
+function toggleSection(el) {
+el.closest('.history-section').classList.toggle('section-collapsed');
+}
+
+function toggleFilter(e) {
+e.stopPropagation();
+document.getElementById('filterDropdown').classList.toggle('show');
+}
+
+function selectFilter(e, filter, label) {
+e.stopPropagation();
+currentFilter = filter;
+document.getElementById('filterLabel').textContent = label;
+document.querySelectorAll('.filter-option').forEach(o => o.classList.remove('active'));
+e.target.classList.add('active');
+document.getElementById('filterDropdown').classList.remove('show');
+document.querySelectorAll('.history-item').forEach(item => {
+item.style.display = (currentFilter === 'all' || item.dataset.type === currentFilter) ? 'block' : 'none';
+});
+}
+
+function goToPreview(url, status) {
+// 更新预览页数据
+const targetUrl = url.trim();
+document.getElementById('urlDisplay').textContent = targetUrl;
+
+const cfg = {
+allowed: { text: '该网址已被家长允许访问', bg: 'from-green-500 to-green-600', icon: '<path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-3-3 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/>' },
+blocked: { text: '该网址已被家长禁止访问', bg: 'from-red-500 to-red-600', icon: '<path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>' },
+green: { text: '该网址为系统默认允许访问的绿色学习网站', bg: 'from-green-500 to-green-600', icon: '<path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-3-3 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/>' }
+}[status] || { text: '该网址已被家长允许访问', bg: 'from-green-500 to-green-600', icon: '<path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-3-3 1.41-1.41L11 12.17l4.59-4.58L17 9l-6 6z"/>' };
+
+const banner = document.getElementById('statusBanner');
+banner.className = `bg-gradient-to-br ${cfg.bg} px-4 py-2 flex items-center gap-2 text-white text-[13.5px] font-medium shadow-lg`;
+document.getElementById('bannerIcon').innerHTML = cfg.icon;
+document.getElementById('bannerText').textContent = cfg.text;
+
+// 重置复制按钮
+const btn = document.getElementById('copyBtn');
+btn.textContent = '复制';
+btn.className = 'flex-shrink-0 px-3 py-1 bg-green-50 text-green-600 border border-green-200 rounded-lg text-[12.5px] font-semibold transition-all active:scale-95';
+
+showPage('preview');
+}
+
+// ---- 预览页逻辑 ----
+function copyUrl() {
+const url = document.getElementById('urlDisplay').textContent;
+const btn = document.getElementById('copyBtn');
+const copy = () => {
+btn.textContent = '已复制';
+btn.className = 'flex-shrink-0 px-3 py-1 bg-green-600 text-white border border-green-600 rounded-lg text-[12.5px] font-semibold transition-all active:scale-95';
+showToast('链接已复制到剪贴板');
+setTimeout(() => {
+btn.textContent = '复制';
+btn.className = 'flex-shrink-0 px-3 py-1 bg-green-50 text-green-600 border border-green-200 rounded-lg text-[12.5px] font-semibold transition-all active:scale-95';
+}, 2000);
+};
+navigator.clipboard.writeText(url).then(copy).catch(() => {
+const ta = document.createElement('textarea');
+ta.value = url;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand('copy');
+document.body.removeChild(ta);
+copy();
+});
+}
+
+function openInBrowser() {
+const url = document.getElementById('urlDisplay').textContent;
+if (window.ReactNativeWebView) {
+window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_BROWSER', url }));
+} else {
+window.open(url, '_blank');
+}
+showToast('正在调用系统浏览器…');
+}
+
+function showToast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg;
+t.classList.add('show');
+setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.addEventListener('click', e => {
+if (!e.target.closest('.filter-dropdown') && !e.target.closest('[onclick*="toggleFilter"]')) {
+document.getElementById('filterDropdown').classList.remove('show');
+}
+});
+</script>
+</body>
+</html>
