@@ -29,6 +29,8 @@ body { font-family: 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif; }
 /* Preview page */
 .toast { transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); backdrop-filter: blur(8px); }
 .toast.show { opacity: 1 !important; transform: translateX(-50%) translateY(0) !important; }
+.modal-panel { animation: modalIn 0.18s ease-out; }
+@keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 </style>
 </head>
 <body class="bg-[#F3F4F6]">
@@ -53,6 +55,12 @@ body { font-family: 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif; }
 </svg>
 </div>
 <div class="text-base font-medium text-[#333333]">上网历史</div>
+<button class="absolute right-4 w-8 h-8 flex items-center justify-center rounded-lg active:bg-gray-100" onclick="showPage('parent-messages')" aria-label="家长端消息" title="家长端消息">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/>
+<path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+</svg>
+</button>
 </div>
 
 <!-- Tab Bar -->
@@ -102,6 +110,48 @@ body { font-family: 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif; }
 <span class="text-[#0CCC8C] font-normal">已允许</span>
 </div>
 <span class="text-[#1F2229] truncate">https://www.jleduyun.cn/space/index</span>
+</div>
+</div>
+
+<div class="bg-white rounded-lg p-4 history-item cursor-pointer hover:bg-gray-50 transition-colors" data-type="blocked" onclick="openBlockedAccessRequest('baiduNetdisk')">
+<div class="text-xs text-[#1F2229] mb-2">19:42</div>
+<div class="flex items-center gap-0.5 mb-3">
+<span class="text-sm font-medium text-[#1F2229]">百度网盘资料分享</span>
+<svg class="w-3 h-3" viewBox="0 0 12 12" fill="none">
+<path d="M4.5 2L8.5 6L4.5 10" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="flex items-center gap-1 text-xs">
+<div class="flex items-center gap-1 px-1 py-0.5 bg-[rgba(255,98,98,0.1)] rounded-sm">
+<svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none">
+<circle cx="5" cy="5" r="4.17" stroke="#FF6262" stroke-width="1"/>
+<path d="M3.35 3.35L6.65 6.65" stroke="#FF6262" stroke-width="1" stroke-linecap="round"/>
+<path d="M6.65 3.35L3.35 6.65" stroke="#FF6262" stroke-width="1" stroke-linecap="round"/>
+</svg>
+<span class="text-[#FF6262] font-normal">已禁止</span>
+</div>
+<span class="text-[#1F2229] truncate">https://pan.baidu.com/disk/main#/index?category=all</span>
+</div>
+</div>
+
+<div class="bg-white rounded-lg p-4 history-item cursor-pointer hover:bg-gray-50 transition-colors" data-type="blocked" onclick="openBlockedAccessRequest('baiduHighRisk')">
+<div class="text-xs text-[#1F2229] mb-2">19:36</div>
+<div class="flex items-center gap-0.5 mb-3">
+<span class="text-sm font-medium text-[#1F2229]">百度网盘异常分享链接</span>
+<svg class="w-3 h-3" viewBox="0 0 12 12" fill="none">
+<path d="M4.5 2L8.5 6L4.5 10" stroke="#656A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="flex items-center gap-1 text-xs">
+<div class="flex items-center gap-1 px-1 py-0.5 bg-[rgba(255,98,98,0.1)] rounded-sm">
+<svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none">
+<circle cx="5" cy="5" r="4.17" stroke="#FF6262" stroke-width="1"/>
+<path d="M3.35 3.35L6.65 6.65" stroke="#FF6262" stroke-width="1" stroke-linecap="round"/>
+<path d="M6.65 3.35L3.35 6.65" stroke="#FF6262" stroke-width="1" stroke-linecap="round"/>
+</svg>
+<span class="text-[#FF6262] font-normal">高危拦截</span>
+</div>
+<span class="text-[#1F2229] truncate">https://pan.baidu.com/s/unsafe-share?pwd=abcd</span>
 </div>
 </div>
 </div>
@@ -292,11 +342,400 @@ body { font-family: 'Noto Sans SC', 'PingFang SC', -apple-system, sans-serif; }
 </div>
 </div>
 
+<!-- ========== PAGE 3: 家长端消息 ========== -->
+<div id="page-parent-messages" class="page">
+<div class="max-w-[390px] mx-auto min-h-screen bg-[#F3F4F6]">
+
+<div class="h-11 bg-white flex items-center justify-between px-5 text-xs font-semibold text-gray-900">
+<span class="text-[15px] font-bold">10:06</span>
+<div class="flex gap-1 items-center text-[11px]">
+<span>●●●</span><span>WiFi</span><span>🔋</span>
+</div>
+</div>
+
+<div class="h-[52px] bg-white border-b border-gray-200 flex items-center justify-center px-4 relative">
+<button class="absolute left-4 w-9 h-9 flex items-center justify-center rounded-lg active:bg-gray-100" onclick="showPage('history')" aria-label="返回">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M19 12H5M12 19l-7-7 7-7"/>
+</svg>
+</button>
+<div class="text-[17px] font-semibold text-gray-900">家长端消息</div>
+</div>
+
+<div class="px-4 py-4">
+<div class="text-[13px] text-[#656A73] mb-3">设备守护</div>
+<div id="parentMessagesList" class="space-y-3"></div>
+</div>
+
+<div class="fixed bottom-0 left-0 right-0 h-[34px] flex items-center justify-center pointer-events-none">
+<div class="w-[134px] h-[5px] bg-black rounded-full"></div>
+</div>
+</div>
+</div>
+
+<!-- ========== PAGE 4: 家长端落地页 ========== -->
+<div id="page-parent-settings" class="page">
+<div class="max-w-[390px] mx-auto min-h-screen bg-[#F3F4F6]">
+
+<div class="h-11 bg-white flex items-center justify-between px-5 text-xs font-semibold text-gray-900">
+<span class="text-[15px] font-bold">10:07</span>
+<div class="flex gap-1 items-center text-[11px]">
+<span>●●●</span><span>WiFi</span><span>🔋</span>
+</div>
+</div>
+
+<div class="h-[52px] bg-white border-b border-gray-200 flex items-center justify-center px-4 relative">
+<button class="absolute left-4 w-9 h-9 flex items-center justify-center rounded-lg active:bg-gray-100" onclick="showPage('parent-messages')" aria-label="返回消息">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M19 12H5M12 19l-7-7 7-7"/>
+</svg>
+</button>
+<div class="text-[17px] font-semibold text-gray-900" id="parentSettingsTitle">三方网址守护</div>
+</div>
+
+<div class="px-4 py-4 space-y-4">
+<div class="bg-white rounded-lg p-4 border border-gray-100">
+<div class="text-[12px] text-[#999DA6] mb-2" id="parentSettingsPath">设备 > 网址守护 > 三方网址守护</div>
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0">
+<div class="text-[16px] font-semibold text-[#1F2229]" id="parentSettingsMain">百度网盘</div>
+<div class="text-[13px] text-[#656A73] mt-1" id="parentSettingsDesc">允许访问百度网盘相关网址后，孩子再次访问同域名将按最新设置生效。</div>
+</div>
+<div id="parentSettingsBadge" class="flex-shrink-0 px-2 py-1 rounded text-[12px] font-medium bg-red-50 text-red-500">未允许</div>
+</div>
+</div>
+
+<div class="bg-white rounded-lg p-4 border border-gray-100">
+<div class="text-[14px] font-semibold text-[#1F2229] mb-3">申请详情</div>
+<div class="space-y-2 text-[13px]">
+<div class="flex justify-between gap-3"><span class="text-[#999DA6]">孩子</span><span class="text-[#1F2229]" id="detailChild">安安</span></div>
+<div class="flex justify-between gap-3"><span class="text-[#999DA6]">设备</span><span class="text-[#1F2229]" id="detailDevice">学习机 X3 Pro</span></div>
+<div class="flex justify-between gap-3"><span class="text-[#999DA6]">来源应用</span><span class="text-[#1F2229]" id="detailSourceApp">百度网盘</span></div>
+<div class="flex justify-between gap-3"><span class="text-[#999DA6]">访问域名</span><span class="text-[#1F2229] truncate" id="detailDomain">pan.baidu.com</span></div>
+<div class="flex justify-between gap-3"><span class="text-[#999DA6]">访问时间</span><span class="text-[#1F2229]" id="detailTime">2026-06-21 12:30</span></div>
+<div class="pt-2 border-t border-gray-100">
+<div class="text-[#999DA6] mb-1">拦截原因</div>
+<div class="text-[#1F2229] leading-relaxed" id="detailReason">百度网盘的三方网址守护已关闭</div>
+</div>
+<div class="pt-2">
+<div class="text-[#999DA6] mb-1">展示网址</div>
+<div class="text-[#1F2229] break-all" id="detailDisplayUrl">https://pan.baidu.com/disk/main</div>
+</div>
+</div>
+</div>
+
+<div class="bg-white rounded-lg p-4 border border-gray-100" id="parentSettingsActionCard">
+<div class="flex items-center justify-between gap-3">
+<div>
+<div class="text-[14px] font-semibold text-[#1F2229]" id="parentSettingsActionTitle">允许访问百度网盘相关网址</div>
+<div class="text-[12px] text-[#656A73] mt-1" id="parentSettingsActionDesc">进入对应应用/域名设置项后由家长手动开启。</div>
+</div>
+<button id="parentSettingsToggle" class="w-12 h-7 bg-gray-200 rounded-full p-0.5 flex items-center justify-start" onclick="toggleParentDomainSwitch()" aria-label="切换允许访问">
+<span id="parentSwitchKnob" class="block w-6 h-6 rounded-full bg-white shadow transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+
+<div class="fixed bottom-0 left-0 right-0 h-[34px] flex items-center justify-center pointer-events-none">
+<div class="w-[134px] h-[5px] bg-black rounded-full"></div>
+</div>
+</div>
+</div>
+
+<!-- ========== 网站访问申请弹窗 ========== -->
+<div id="accessRequestModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/45 px-4 pb-6">
+<div class="w-full max-w-[358px] bg-white rounded-lg p-5 modal-panel shadow-xl">
+<div class="flex items-start justify-between gap-4 mb-4">
+<div>
+<div class="text-[18px] font-bold text-[#1F2229]">网站访问申请</div>
+<div class="text-[13px] text-[#656A73] mt-1" id="requestModalSubtitle">当前网站暂不可访问</div>
+</div>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg active:bg-gray-100" onclick="closeAccessRequestModal()" aria-label="关闭">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#656A73" stroke-width="2" stroke-linecap="round">
+<path d="M6 6l12 12M18 6L6 18"/>
+</svg>
+</button>
+</div>
+
+<div class="space-y-3 mb-4">
+<div class="bg-[#F7F8FA] rounded-lg p-3">
+<div class="text-[12px] text-[#999DA6] mb-1">来源应用</div>
+<div class="text-[14px] font-medium text-[#1F2229]" id="requestSourceApp">百度网盘</div>
+</div>
+<div class="bg-[#F7F8FA] rounded-lg p-3">
+<div class="text-[12px] text-[#999DA6] mb-1">访问网址/域名</div>
+<div class="text-[14px] font-medium text-[#1F2229] break-all" id="requestDomain">pan.baidu.com</div>
+</div>
+<div class="bg-[#F7F8FA] rounded-lg p-3">
+<div class="text-[12px] text-[#999DA6] mb-1">原因说明</div>
+<div class="text-[14px] leading-relaxed text-[#1F2229]" id="requestReason">百度网盘的三方网址守护已关闭，需要家长处理后才能继续访问。</div>
+</div>
+</div>
+
+<div id="requestStatusText" class="hidden mb-3 text-[13px] text-[#0BA66C] bg-green-50 border border-green-100 rounded-lg px-3 py-2">已通知家长</div>
+
+<div class="space-y-3">
+<button id="requestPrimaryBtn" class="w-full h-12 rounded-lg bg-[#38AFFF] text-white text-[15px] font-semibold active:scale-[0.98]" onclick="submitCurrentAccessRequest()">申请家长处理</button>
+<button class="w-full h-12 rounded-lg bg-[#F3F4F6] text-[#1F2229] text-[15px] font-semibold active:scale-[0.98]" onclick="closeAccessRequestModal()">返回上一页</button>
+</div>
+</div>
+</div>
+
 <script>
+// ACCESS_REQUEST_LOGIC_START
+function createAccessRequestController(initialState) {
+const requestWindowMs = 5 * 60 * 1000;
+const defaultContext = {
+child_id: 'child_anan',
+child_name: '安安',
+device_id: 'device_x3_pro',
+device_name: '学习机 X3 Pro',
+parent_id: 'parent_001',
+};
+const thirdPartyDomains = [
+{ domain: 'pan.baidu.com', app: '百度网盘', app_id: 'baidu_netdisk', package: 'com.baidu.netdisk' },
+{ domain: 'yun.baidu.com', app: '百度网盘', app_id: 'baidu_netdisk', package: 'com.baidu.netdisk' },
+{ domain: 'baidupcs.com', app: '百度网盘', app_id: 'baidu_netdisk', package: 'com.baidu.netdisk' },
+{ domain: 'pcs.baidu.com', app: '百度网盘', app_id: 'baidu_netdisk', package: 'com.baidu.netdisk' },
+{ domain: 'baidu.com', app: '百度', app_id: 'baidu', package: 'com.baidu.searchbox' },
+];
+const highRiskRules = [
+{ domain: 'danger.example.com', reason: '命中高危网址拦截规则' },
+{ keyword: 'unsafe-share', reason: '命中高危网址拦截规则' },
+{ keyword: 'malware', reason: '命中高危网址拦截规则' },
+];
+const state = {
+requestsByKey: new Map(),
+messages: [],
+...(initialState || {}),
+};
+
+function normalizeDomain(url, fallbackDomain) {
+if (fallbackDomain) return String(fallbackDomain).toLowerCase();
+try {
+return new URL(url).hostname.toLowerCase();
+} catch (error) {
+return String(url || '').replace(/^https?:\/\//, '').split(/[/?#]/)[0].toLowerCase();
+}
+}
+
+function domainMatches(domain, ruleDomain) {
+return domain === ruleDomain || domain.endsWith(`.${ruleDomain}`);
+}
+
+function findThirdPartyDomain(domain) {
+return thirdPartyDomains.find(item => domainMatches(domain, item.domain));
+}
+
+function findHighRiskRule(url, domain) {
+const lowerUrl = String(url || '').toLowerCase();
+return highRiskRules.find(rule => {
+if (rule.domain && domainMatches(domain, rule.domain)) return true;
+return rule.keyword && lowerUrl.includes(rule.keyword);
+});
+}
+
+function formatDisplayUrl(url, domain) {
+try {
+const parsed = new URL(url);
+const path = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '';
+return `${parsed.origin}${path}`;
+} catch (error) {
+return domain || String(url || '').split(/[?#]/)[0];
+}
+}
+
+function landingPageFor(domainType, blocked) {
+if (domainType === 'high_risk_url') {
+return {
+route: 'device.url_guardian.high_risk_block_page',
+params: {
+child_id: defaultContext.child_id,
+device_id: defaultContext.device_id,
+domain: blocked.domain,
+},
+};
+}
+if (domainType === 'third_party_app_domain') {
+return {
+route: 'device.url_guardian.third_party_app_domain_settings',
+params: {
+child_id: defaultContext.child_id,
+device_id: defaultContext.device_id,
+app_id: blocked.app_id,
+source_app: blocked.source_app,
+source_package: blocked.source_package,
+domain: blocked.domain,
+},
+};
+}
+return {
+route: 'device.url_guardian.block_record_page',
+params: {
+child_id: defaultContext.child_id,
+device_id: defaultContext.device_id,
+domain: blocked.domain,
+},
+};
+}
+
+function classifyBlockedUrl(input) {
+const domain = normalizeDomain(input.url, input.domain);
+const highRiskRule = findHighRiskRule(input.url, domain);
+const thirdParty = findThirdPartyDomain(domain);
+const base = {
+url: input.url,
+domain,
+source_app: input.sourceApp || input.source_app || (thirdParty && thirdParty.app) || '未知应用',
+source_package: input.sourcePackage || input.source_package || (thirdParty && thirdParty.package) || '',
+display_url: formatDisplayUrl(input.url, domain),
+};
+
+if (highRiskRule) {
+const blocked = {
+...base,
+domain_type: 'high_risk_url',
+block_reason: highRiskRule.reason,
+allow_single_domain_release: false,
+};
+blocked.target = landingPageFor(blocked.domain_type, blocked);
+return blocked;
+}
+
+if (thirdParty) {
+const blocked = {
+...base,
+source_app: input.sourceApp || input.source_app || thirdParty.app,
+source_package: input.sourcePackage || input.source_package || thirdParty.package,
+app_id: thirdParty.app_id,
+domain_type: 'third_party_app_domain',
+block_reason: `${input.sourceApp || input.source_app || thirdParty.app}的三方网址守护已关闭`,
+allow_single_domain_release: true,
+};
+blocked.target = landingPageFor(blocked.domain_type, blocked);
+return blocked;
+}
+
+const blocked = {
+...base,
+domain_type: 'unknown_blocked_url',
+block_reason: '该网址被网址守护策略拦截',
+allow_single_domain_release: false,
+};
+blocked.target = landingPageFor(blocked.domain_type, blocked);
+return blocked;
+}
+
+function buildAccessRequestRecord(blocked, options) {
+const now = (options && options.now) || new Date();
+const createdAt = now instanceof Date ? now : new Date(now);
+const expireAt = new Date(createdAt.getTime() + 24 * 60 * 60 * 1000);
+const safeDomain = String(blocked.domain || 'unknown').replace(/[^a-z0-9]+/gi, '_');
+return {
+request_id: `war_${createdAt.getTime()}_${safeDomain}`,
+child_id: defaultContext.child_id,
+child_name: defaultContext.child_name,
+device_id: defaultContext.device_id,
+device_name: defaultContext.device_name,
+parent_id: defaultContext.parent_id,
+source_app: blocked.source_app,
+source_package: blocked.source_package,
+url: blocked.url,
+display_url: blocked.display_url,
+domain: blocked.domain,
+block_reason: blocked.block_reason,
+domain_type: blocked.domain_type,
+request_status: 'pending',
+created_at: createdAt.toISOString(),
+expire_at: expireAt.toISOString(),
+landing_page: blocked.target,
+allow_single_domain_release: blocked.allow_single_domain_release,
+};
+}
+
+function buildParentMessagePayload(record) {
+const isThirdParty = record.domain_type === 'third_party_app_domain';
+const isHighRisk = record.domain_type === 'high_risk_url';
+return {
+message_id: `msg_${record.request_id}`,
+title: isThirdParty ? `孩子申请访问${record.source_app}相关网址` : (isHighRisk ? '孩子访问的网址已被拦截' : '孩子访问的网址需要处理'),
+created_at: record.created_at,
+display_url: record.display_url,
+summary: `${record.child_name}通过${record.source_app}访问${record.domain}`,
+payload: {
+request_id: record.request_id,
+child_id: record.child_id,
+device_id: record.device_id,
+source_app: record.source_app,
+source_package: record.source_package,
+domain: record.domain,
+domain_type: record.domain_type,
+block_reason: record.block_reason,
+landing_page: record.landing_page,
+},
+record,
+};
+}
+
+function requestKey(blocked) {
+return `${defaultContext.child_id}|${blocked.domain}|${blocked.source_app}`;
+}
+
+function findActiveRequest(blocked, options) {
+const now = ((options && options.now) || new Date());
+const requestTime = now instanceof Date ? now : new Date(now);
+const existing = state.requestsByKey.get(requestKey(blocked));
+if (!existing) return null;
+const createdAt = new Date(existing.created_at);
+return requestTime.getTime() - createdAt.getTime() <= requestWindowMs ? existing : null;
+}
+
+function submitAccessRequest(blocked, options) {
+const now = ((options && options.now) || new Date());
+const requestTime = now instanceof Date ? now : new Date(now);
+if (options && options.simulateFailure) {
+return { ok: false, error: 'push_failed' };
+}
+
+const key = requestKey(blocked);
+const existing = state.requestsByKey.get(key);
+if (existing) {
+const createdAt = new Date(existing.created_at);
+if (requestTime.getTime() - createdAt.getTime() <= requestWindowMs) {
+return { ok: true, deduped: true, record: existing, message: state.messages.find(item => item.payload.request_id === existing.request_id) };
+}
+}
+
+const record = buildAccessRequestRecord(blocked, { now: requestTime });
+record.request_status = 'notified';
+const message = buildParentMessagePayload(record);
+state.requestsByKey.set(key, record);
+state.messages.unshift(message);
+return { ok: true, deduped: false, record, message };
+}
+
+function getParentMessages() {
+return state.messages.slice();
+}
+
+return {
+classifyBlockedUrl,
+buildAccessRequestRecord,
+buildParentMessagePayload,
+submitAccessRequest,
+getParentMessages,
+findActiveRequest,
+formatDisplayUrl,
+};
+}
+// ACCESS_REQUEST_LOGIC_END
+
 // ---- 页面切换 ----
 function showPage(name) {
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 document.getElementById('page-' + name).classList.add('active');
+if (name === 'parent-messages') renderParentMessages();
 window.scrollTo(0, 0);
 }
 
@@ -346,6 +785,239 @@ btn.textContent = '复制';
 btn.className = 'flex-shrink-0 px-3 py-1 bg-green-50 text-green-600 border border-green-200 rounded-lg text-[12.5px] font-semibold transition-all active:scale-95';
 
 showPage('preview');
+}
+
+// ---- 网站访问申请逻辑 ----
+const accessRequestController = createAccessRequestController();
+window.createAccessRequestController = createAccessRequestController;
+window.accessRequestController = accessRequestController;
+
+const blockedAccessScenarios = {
+baiduNetdisk: {
+url: 'https://pan.baidu.com/disk/main#/index?category=all',
+sourceApp: '百度网盘',
+sourcePackage: 'com.baidu.netdisk',
+},
+baiduHighRisk: {
+url: 'https://pan.baidu.com/s/unsafe-share?pwd=abcd',
+sourceApp: '百度网盘',
+sourcePackage: 'com.baidu.netdisk',
+},
+unknownBlocked: {
+url: 'https://share.example.net/file/123?token=hidden',
+sourceApp: '资料阅读',
+sourcePackage: 'com.study.reader',
+},
+};
+
+let currentBlockedAccess = null;
+let currentParentMessage = null;
+let parentDomainSwitchOn = false;
+
+function requestModalCopy(blocked) {
+if (blocked.domain_type === 'high_risk_url') {
+return {
+subtitle: '该网址已被安全策略拦截',
+reason: '该网址命中高危网址拦截规则，已保持拦截。可提醒家长查看高危网址记录和相关设置。',
+button: '提醒家长查看',
+};
+}
+if (blocked.domain_type === 'third_party_app_domain') {
+return {
+subtitle: `${blocked.source_app}相关网址暂不可访问`,
+reason: `${blocked.source_app}的三方网址守护已关闭，需要家长进入网址守护设置后才能继续访问。`,
+button: '申请家长处理',
+};
+}
+return {
+subtitle: '该网址暂不可访问',
+reason: '该网址被网址守护策略拦截，已通知家长查看拦截记录。',
+button: '提醒家长查看',
+};
+}
+
+function setRequestSubmittedState(record, deduped) {
+const status = document.getElementById('requestStatusText');
+const primary = document.getElementById('requestPrimaryBtn');
+status.textContent = deduped ? '已通知家长，请等待家长处理' : '已向家长发送申请';
+status.classList.remove('hidden');
+primary.textContent = '已通知家长';
+primary.disabled = true;
+primary.className = 'w-full h-12 rounded-lg bg-[#C9D2DD] text-white text-[15px] font-semibold';
+primary.dataset.requestId = record.request_id;
+}
+
+function openBlockedAccessRequest(scenarioId) {
+const scenario = blockedAccessScenarios[scenarioId];
+if (!scenario) return;
+const blocked = accessRequestController.classifyBlockedUrl(scenario);
+const copy = requestModalCopy(blocked);
+currentBlockedAccess = blocked;
+
+document.getElementById('requestModalSubtitle').textContent = copy.subtitle;
+document.getElementById('requestSourceApp').textContent = blocked.source_app;
+document.getElementById('requestDomain').textContent = `${blocked.domain} (${blocked.display_url})`;
+document.getElementById('requestReason').textContent = copy.reason;
+
+const status = document.getElementById('requestStatusText');
+const primary = document.getElementById('requestPrimaryBtn');
+const existing = accessRequestController.findActiveRequest(blocked);
+status.classList.add('hidden');
+primary.disabled = false;
+primary.textContent = copy.button;
+primary.className = 'w-full h-12 rounded-lg bg-[#38AFFF] text-white text-[15px] font-semibold active:scale-[0.98]';
+delete primary.dataset.requestId;
+if (existing) setRequestSubmittedState(existing, true);
+
+const modal = document.getElementById('accessRequestModal');
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+}
+
+function closeAccessRequestModal() {
+const modal = document.getElementById('accessRequestModal');
+modal.classList.add('hidden');
+modal.classList.remove('flex');
+}
+
+function submitCurrentAccessRequest() {
+if (!currentBlockedAccess) return;
+const result = accessRequestController.submitAccessRequest(currentBlockedAccess, {
+simulateFailure: Boolean(window.__simulateAccessRequestFailure),
+});
+if (!result.ok) {
+showToast('申请发送失败，请稍后再试');
+return;
+}
+setRequestSubmittedState(result.record, result.deduped);
+renderParentMessages();
+showToast(result.deduped ? '已通知家长' : '已向家长发送申请');
+}
+
+function formatMessageTime(isoString) {
+const date = new Date(isoString);
+const pad = value => String(value).padStart(2, '0');
+return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function renderParentMessages() {
+const list = document.getElementById('parentMessagesList');
+if (!list) return;
+const messages = accessRequestController.getParentMessages();
+if (!messages.length) {
+list.innerHTML = '<div class="bg-white rounded-lg p-5 text-center text-[13px] text-[#656A73] border border-gray-100">暂无设备守护消息</div>';
+return;
+}
+list.innerHTML = messages.map(message => `
+<button class="w-full text-left bg-white rounded-lg p-4 border border-gray-100 active:bg-gray-50" onclick="openParentMessage('${message.payload.request_id}')">
+<div class="flex items-start justify-between gap-3 mb-2">
+<div class="text-[15px] font-semibold text-[#1F2229] leading-snug">${message.title}</div>
+<div class="text-[11px] text-[#999DA6] flex-shrink-0">${formatMessageTime(message.created_at).slice(11)}</div>
+</div>
+<div class="text-[13px] text-[#656A73] leading-relaxed">${message.summary}</div>
+<div class="mt-3 flex items-center justify-between gap-3 text-[12px]">
+<span class="text-[#999DA6] truncate">${message.display_url}</span>
+<span class="text-[#38AFFF] flex-shrink-0">去处理</span>
+</div>
+</button>
+`).join('');
+}
+
+function openParentMessage(requestId) {
+const message = accessRequestController.getParentMessages().find(item => item.payload.request_id === requestId);
+if (!message) return;
+currentParentMessage = message;
+parentDomainSwitchOn = false;
+renderParentSettings(message);
+showPage('parent-settings');
+}
+
+function renderParentSettings(message) {
+const record = message.record;
+const payload = message.payload;
+const title = document.getElementById('parentSettingsTitle');
+const path = document.getElementById('parentSettingsPath');
+const main = document.getElementById('parentSettingsMain');
+const desc = document.getElementById('parentSettingsDesc');
+const badge = document.getElementById('parentSettingsBadge');
+const actionTitle = document.getElementById('parentSettingsActionTitle');
+const actionDesc = document.getElementById('parentSettingsActionDesc');
+const actionCard = document.getElementById('parentSettingsActionCard');
+const actionToggle = document.getElementById('parentSettingsToggle');
+
+document.getElementById('detailChild').textContent = record.child_name;
+document.getElementById('detailDevice').textContent = record.device_name;
+document.getElementById('detailSourceApp').textContent = record.source_app;
+document.getElementById('detailDomain').textContent = record.domain;
+document.getElementById('detailTime').textContent = formatMessageTime(record.created_at);
+document.getElementById('detailReason').textContent = record.block_reason;
+document.getElementById('detailDisplayUrl').textContent = record.display_url;
+
+if (payload.domain_type === 'high_risk_url') {
+title.textContent = '高危网址拦截';
+path.textContent = '设备 > 网址守护 > 高危网址拦截';
+main.textContent = record.domain;
+desc.textContent = '该记录仅展示拦截详情，可调整高危网址拦截配置，不提供单条网址放行入口。';
+badge.textContent = '已拦截';
+badge.className = 'flex-shrink-0 px-2 py-1 rounded text-[12px] font-medium bg-red-50 text-red-500';
+actionTitle.textContent = '查看高危网址拦截设置';
+actionDesc.textContent = '家长可查看拦截记录并调整整体保护策略。';
+actionCard.classList.remove('hidden');
+actionToggle.classList.add('hidden');
+} else if (payload.domain_type === 'third_party_app_domain') {
+title.textContent = '三方网址守护';
+path.textContent = `设备 > 网址守护 > 三方网址守护 > ${record.source_app}`;
+main.textContent = record.source_app;
+desc.textContent = `定位到${record.source_app}的域名设置，开启后孩子再次访问${record.domain}将按最新状态生效。`;
+badge.textContent = '未允许';
+badge.className = 'flex-shrink-0 px-2 py-1 rounded text-[12px] font-medium bg-red-50 text-red-500';
+actionTitle.textContent = `允许访问${record.source_app}相关网址`;
+actionDesc.textContent = `当前定位域名：${record.domain}`;
+actionCard.classList.remove('hidden');
+actionToggle.classList.remove('hidden');
+} else {
+title.textContent = '网址守护记录';
+path.textContent = '设备 > 网址守护 > 拦截记录';
+main.textContent = record.domain;
+desc.textContent = '该域名未归属到具体三方应用，按普通网址守护拦截记录处理。';
+badge.textContent = '待查看';
+badge.className = 'flex-shrink-0 px-2 py-1 rounded text-[12px] font-medium bg-orange-50 text-orange-500';
+actionTitle.textContent = '查看拦截记录';
+actionDesc.textContent = `当前定位域名：${record.domain}`;
+actionCard.classList.remove('hidden');
+actionToggle.classList.add('hidden');
+}
+syncParentSwitch();
+}
+
+function syncParentSwitch() {
+const knob = document.getElementById('parentSwitchKnob');
+const button = knob.parentElement;
+const hiddenClass = button.classList.contains('hidden') ? ' hidden' : '';
+if (parentDomainSwitchOn) {
+button.className = `w-12 h-7 bg-[#38AFFF] rounded-full p-0.5 flex items-center justify-start${hiddenClass}`;
+knob.className = 'block w-6 h-6 rounded-full bg-white shadow transition-transform translate-x-5';
+document.getElementById('parentSettingsBadge').textContent = '已允许';
+document.getElementById('parentSettingsBadge').className = 'flex-shrink-0 px-2 py-1 rounded text-[12px] font-medium bg-green-50 text-green-600';
+} else {
+button.className = `w-12 h-7 bg-gray-200 rounded-full p-0.5 flex items-center justify-start${hiddenClass}`;
+knob.className = 'block w-6 h-6 rounded-full bg-white shadow transition-transform';
+if (currentParentMessage && currentParentMessage.payload.domain_type === 'third_party_app_domain') {
+document.getElementById('parentSettingsBadge').textContent = '未允许';
+document.getElementById('parentSettingsBadge').className = 'flex-shrink-0 px-2 py-1 rounded text-[12px] font-medium bg-red-50 text-red-500';
+}
+}
+}
+
+function toggleParentDomainSwitch() {
+if (!currentParentMessage) return;
+if (currentParentMessage.payload.domain_type === 'high_risk_url') {
+showToast('高危网址不支持单条放行');
+return;
+}
+parentDomainSwitchOn = !parentDomainSwitchOn;
+syncParentSwitch();
+showToast(parentDomainSwitchOn ? '已允许该域名访问' : '已关闭该域名访问');
 }
 
 // ---- 预览页逻辑 ----
